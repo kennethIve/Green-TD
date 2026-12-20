@@ -1,11 +1,13 @@
 import React, { useState } from "react";
 import { getWaveDef, type GameState } from "@green-td/engine";
+import { HudIcon, localizeArmorType } from "./GameIcons";
 
 interface MultiboardProps {
   state: GameState;
+  localSlot?: number;
 }
 
-export const Multiboard: React.FC<MultiboardProps> = ({ state }) => {
+export const Multiboard: React.FC<MultiboardProps> = ({ state, localSlot = 0 }) => {
   const [open, setOpen] = useState(true);
   const activePlayers = state.players.filter((p) => p.active || p.left);
   const nextWave = getWaveDef(state.waveNumber + 1);
@@ -13,7 +15,10 @@ export const Multiboard: React.FC<MultiboardProps> = ({ state }) => {
   return (
     <aside className="multiboard" id="multiboard">
       <div className="multiboard-header" onClick={() => setOpen((o) => !o)}>
-        <span>战绩排行 · Perfect {state.perfectWaves}</span>
+        <span style={{ display: "inline-flex", alignItems: "center" }}>
+          战绩排行
+          <span className="mb-perfect-badge">Perfect {state.perfectWaves}</span>
+        </span>
         <span>{open ? "▾" : "▸"}</span>
       </div>
       {open && (
@@ -25,27 +30,48 @@ export const Multiboard: React.FC<MultiboardProps> = ({ state }) => {
             <span style={{ textAlign: "right" }}>黄金</span>
           </div>
           {activePlayers.map((p) => (
-            <div className="mb-row" key={p.slot} style={{ opacity: p.left ? 0.5 : 1 }}>
+            <div
+              className={`mb-row ${p.slot === localSlot ? "local" : ""}`}
+              key={p.slot}
+              style={{ opacity: p.left ? 0.5 : 1 }}
+            >
               <span className="mb-player">
                 <span className="mb-dot" style={{ background: p.color }} />
                 <span>{p.name}</span>
               </span>
               <span style={{ textAlign: "right" }}>{p.kills}</span>
               <span style={{ textAlign: "right" }}>{p.towersBuilt}</span>
-              <span style={{ textAlign: "right", color: "#ffd447" }}>{Math.floor(p.gold)}</span>
+              <span style={{ textAlign: "right", color: "#ffd447" }}>
+                {Math.floor(p.gold).toLocaleString()}
+              </span>
             </div>
           ))}
           <div className="mb-wave-preview">
-            <div style={{ color: "#f2cf78", fontWeight: 700 }}>
-              下波预告：第 {nextWave.waveNumber} 波
-              {nextWave.isBoss && <span className="wave-tag boss">BOSS</span>}
-              {nextWave.isFlying && <span className="wave-tag fly">空军</span>}
+            <div className="mb-wave-head">
+              <span>下波预告 · 第 {nextWave.waveNumber} 波</span>
+              <span className="mb-wave-tags">
+                {nextWave.isBoss && (
+                  <span className="wave-tag boss">
+                    <HudIcon name="boss" size={10} />
+                    BOSS
+                  </span>
+                )}
+                {nextWave.isFlying && (
+                  <span className="wave-tag fly">
+                    <HudIcon name="air" size={10} />
+                    空军
+                  </span>
+                )}
+              </span>
             </div>
             <div>
               <strong>{nextWave.name}</strong> · 数量 {nextWave.countPerGate}/口
             </div>
-            <div style={{ color: "#b2a88e" }}>
-              血量 {nextWave.hp.toLocaleString()} · 护甲 {nextWave.armor} ({nextWave.armorType})
+            <div className="mb-wave-stats">
+              <span>生命 {nextWave.hp.toLocaleString()}</span>
+              <span>
+                护甲 {nextWave.armor} ({localizeArmorType(nextWave.armorType)})
+              </span>
             </div>
           </div>
         </div>

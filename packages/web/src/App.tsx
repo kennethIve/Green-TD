@@ -3,6 +3,7 @@ import {
   BUILDERS,
   getBuilderDef,
   getTowerDef,
+  getWaveDef,
   LocalTransport,
   WebSocketTransport,
   type Difficulty,
@@ -20,6 +21,7 @@ import { Multiboard } from "./ui/Multiboard";
 import { StartModal } from "./ui/StartModal";
 import { TopBar } from "./ui/TopBar";
 import { UnitInspector } from "./ui/UnitInspector";
+import { WaveBanner, type WaveBannerData } from "./ui/WaveBanner";
 
 const DEFAULT_CONFIG = {
   seed: 20261220,
@@ -41,6 +43,7 @@ export const App: React.FC = () => {
   const [showHelp, setShowHelp] = useState(false);
   const [onlineStatus, setOnlineStatus] = useState<string | undefined>();
   const [muted, setMuted] = useState(false);
+  const [waveBanner, setWaveBanner] = useState<WaveBannerData | null>(null);
 
   const [selection, setSelection] = useState<SelectionState>({
     builderSelected: true,
@@ -60,9 +63,22 @@ export const App: React.FC = () => {
   const buildMenuOpenRef = useRef(buildMenuOpen);
   const activeBuildRef = useRef(activeBuildDefId);
   const controlGroupsRef = useRef<Record<string, number[]>>({});
+  const lastPerfectRef = useRef(0);
+  const bannerIdRef = useRef(1);
+  const bannerTimerRef = useRef<number | null>(null);
+
   selectionRef.current = selection;
   buildMenuOpenRef.current = buildMenuOpen;
   activeBuildRef.current = activeBuildDefId;
+
+  const pushBanner = useCallback((kind: WaveBannerData["kind"], title: string, subtitle: string) => {
+    setWaveBanner({ id: bannerIdRef.current++, kind, title, subtitle });
+    if (bannerTimerRef.current !== null) window.clearTimeout(bannerTimerRef.current);
+    bannerTimerRef.current = window.setTimeout(() => {
+      setWaveBanner(null);
+      bannerTimerRef.current = null;
+    }, 4000);
+  }, []);
 
   const cancelBuild = useCallback(() => {
     setActiveBuildDefId(null);
@@ -70,6 +86,11 @@ export const App: React.FC = () => {
     sceneRef.current?.setBuildGhost(null);
     sceneRef.current?.setBlinkMode(false);
   }, []);
+
+  // Sync lobby scenic orbit camera mode
+  useEffect(() => {
+    sceneRef.current?.setLobbyMode(showLobby && !started);
+  }, [showLobby, started]);
 
   // Mount ThreeScene once
   useEffect(() => {
@@ -134,41 +155,68 @@ export const App: React.FC = () => {
     });
     sceneRef.current = sc;
 
-    // Show lively background battlefield before pressing Start
+    // Show scenic orbiting battlefield before pressing Start
     const preview = new LocalTransport(DEFAULT_CONFIG);
     transportRef.current = preview;
+    sc.setLobbyMode(true);
     sc.syncState(preview.engine.state, []);
     setGameState({ ...preview.engine.state });
 
     return () => {
+      if (bannerTimerRef.current !== null) window.clearTimeout(bannerTimerRef.current);
       preview.stop();
       sc.dispose();
       sceneRef.current = null;
     };
   }, []);
 
-  const attachTransport = useCallback((t: GameTransport) => {
-    transportRef.current?.stop();
-    transportRef.current = t;
-    sceneRef.current?.setLocalSlot(t.localSlot);
-    setLocalSlot(t.localSlot);
+  const attachTransport = useCallback(
+    (t: GameTransport) => {
+      transportRef.current?.stop();
+      transportRef.current = t;
+      lastPerfectRef.current = 0;
+      sceneRef.current?.setLocalSlot(t.localSlot);
+      setLocalSlot(t.localSlot);
 
-    t.onTick((st, events) => {
-      sceneRef.current?.syncState(st, events);
-      // Clone top-level object so React refreshes HUD cleanly at sim tick rate
-      setGameState({ ...st });
-      for (const ev of events) {
-        if (ev.type === "SFX") SoundEngine.play(ev.name);
-        if (ev.type === "TOWER_SOLD") {
-          setSelection((cur) => ({
-            ...cur,
-            towerIds: cur.towerIds.filter((id) => id !== ev.towerId),
-          }));
+      t.onTick((st, events) => {
+        sceneRef.current?.syncState(st, events);
+        setGameState({ ...st });
+
+        if (st.perfectWaves > lastPerfectRef.current) {
+          lastPerfectRef.current = st.perfectWaves;
+          pushBanner("perfect", "PERFECT 清场!", `累计达成 ${st.perfectWaves} 波完美守御，获得额外奖励`);
         }
-      }
-    });
-    t.start();
-  }, []);
+
+        for (const ev of events) {
+          if (ev.type === "SFX") SoundEngine.play(ev.name);
+          if (ev.type === "WAVE_STARTED") {
+            const wdef = getWaveDef(ev.waveNumber);
+            if (ev.isBoss) {
+              pushBanner(
+                "boss",
+                `BOSS 来袭 · 第 ${ev.waveNumber} 波`,
+                `${wdef.name} — 生命 ${wdef.hp.toLocaleString()} · 限时击杀！`
+              );
+            } else {
+              pushBanner(
+                "wave",
+                `第 ${ev.waveNumber} 波进攻`,
+                `${wdef.name} · 每口 ${wdef.countPerGate} 只${wdef.isFlying ? " · 空军" : ""}`
+              );
+            }
+          }
+          if (ev.type === "TOWER_SOLD") {
+            setSelection((cur) => ({
+              ...cur,
+              towerIds: cur.towerIds.filter((id) => id !== ev.towerId),
+            }));
+          }
+        }
+      });
+      t.start();
+    },
+    [pushBanner]
+  );
 
   const handleStartSolo = useCallback(
     (mode: GameMode, difficulty: Difficulty, builderId: string) => {
@@ -185,8 +233,10 @@ export const App: React.FC = () => {
       attachTransport(local);
       setSelection({ builderSelected: true, towerIds: [], creepId: null });
       sceneRef.current?.setSelection({ builderSelected: true, towerIds: [], creepId: null });
+      sceneRef.current?.setLobbyMode(false);
       sceneRef.current?.focusBuilder();
       setBuildMenuOpen(false);
+      setWaveBanner(null);
       cancelBuild();
       setStarted(true);
       setShowLobby(false);
@@ -222,6 +272,7 @@ export const App: React.FC = () => {
         if (status === "connected") {
           setLocalSlot(wsT.localSlot);
           sceneRef.current?.setLocalSlot(wsT.localSlot);
+          sceneRef.current?.setLobbyMode(false);
           setStarted(true);
           setShowLobby(false);
           setTimeout(() => sceneRef.current?.focusBuilder(), 200);
@@ -370,6 +421,7 @@ export const App: React.FC = () => {
 
   const player =
     gameState.players.find((p) => p.slot === localSlot) ?? gameState.players[0];
+  const activeBuildDef = activeBuildDefId ? getTowerDef(activeBuildDefId) : undefined;
 
   return (
     <div className="app-root">
@@ -412,6 +464,23 @@ export const App: React.FC = () => {
         />
       )}
 
+      {/* Non-blocking Wave / Boss / Perfect Banner */}
+      <WaveBanner banner={waveBanner} />
+
+      {/* Active Build / Blink Mode Floating Hint */}
+      {started && !showLobby && (activeBuildDef || blinkMode) && (
+        <div className={`mode-hint-pill ${blinkMode ? "blink" : ""}`}>
+          <span>
+            {blinkMode
+              ? "闪烁模式：左键点击地图任意位置传送守卫者（右键/Esc 取消）"
+              : `建造中：${activeBuildDef?.name ?? ""} — 左键点击绿框空地放置（右键/Esc 取消）`}
+          </span>
+          <button className="war3-btn mode-hint-cancel" onClick={cancelBuild}>
+            取消
+          </button>
+        </div>
+      )}
+
       {/* Top Bar */}
       <TopBar
         state={gameState}
@@ -431,7 +500,7 @@ export const App: React.FC = () => {
       />
 
       {/* Top-Right Multiboard */}
-      <Multiboard state={gameState} />
+      <Multiboard state={gameState} localSlot={localSlot} />
 
       {/* Left Combat Log */}
       <CombatLog messages={gameState.messages} />
@@ -503,7 +572,7 @@ export const App: React.FC = () => {
       {showHelp && (
         <div className="modal-backdrop" onClick={() => setShowHelp(false)}>
           <div className="help-box war3-panel" onClick={(e) => e.stopPropagation()}>
-            <h3 style={{ margin: 0, color: "#f2cf78" }}>操作与快捷键说明</h3>
+            <h3>操作与快捷键说明</h3>
             {[
               ["打开建造菜单", "Q"],
               ["选择建造塔位", "Q/W/E/R/A/S/D/F/Z/X/C"],

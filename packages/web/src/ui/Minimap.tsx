@@ -18,7 +18,7 @@ export const Minimap: React.FC<MinimapProps> = ({
   const bgCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const draggingRef = useRef(false);
 
-  // Pre-render static terrain bitmap once
+  // Pre-render static terrain bitmap once with crisp road contrast & spawn portals
   useEffect(() => {
     const bg = document.createElement("canvas");
     bg.width = 192;
@@ -32,13 +32,30 @@ export const Minimap: React.FC<MinimapProps> = ({
       for (let tx = 0; tx < W; tx++) {
         const gt = TERRAIN.ground[ty * W + tx];
         ctx.fillStyle =
-          gt === 6 ? "#9a8f7b" : gt === 3 ? "#3f434c" : gt === 4 ? "#6b614d" : gt === 2 ? "#284d2a" : "#356133";
+          gt === 6
+            ? "#a89b82"
+            : gt === 3
+              ? "#3b4049"
+              : gt === 4
+                ? "#7a6d53"
+                : gt === 2
+                  ? "#28502b"
+                  : "#366634";
         ctx.fillRect(tx * scale, cy, scale, scale);
       }
     }
+    // Central sanctuary diamond dot
+    ctx.fillStyle = "#5eead4";
+    ctx.beginPath();
+    ctx.arc(96, 96, 3.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Spawn portal markers with crisp outline
     for (const sp of WAYPOINTS.spawns) {
       const px = ((sp.spawnRect.cx + MAP_HALF_SIZE) / (MAP_HALF_SIZE * 2)) * 192;
       const py = ((MAP_HALF_SIZE - sp.spawnRect.cy) / (MAP_HALF_SIZE * 2)) * 192;
+      ctx.fillStyle = "#000";
+      ctx.fillRect(px - 4, py - 4, 8, 8);
       ctx.fillStyle = sp.color;
       ctx.fillRect(px - 3, py - 3, 6, 6);
     }
@@ -63,14 +80,14 @@ export const Minimap: React.FC<MinimapProps> = ({
       const p = state.players.find((pl) => pl.slot === t.ownerSlot);
       const pt = toMini(t.x, t.y);
       ctx.fillStyle = p?.color ?? "#facc15";
-      ctx.fillRect(pt.x - 1.5, pt.y - 1.5, 3, 3);
+      ctx.fillRect(pt.x - 1.6, pt.y - 1.6, 3.2, 3.2);
     }
 
     // Creeps
     for (const c of state.creeps) {
       const pt = toMini(c.x, c.y);
-      ctx.fillStyle = c.isBoss ? "#ff2222" : "#f8fafc";
-      const sz = c.isBoss ? 4.5 : 2;
+      ctx.fillStyle = c.isBoss ? "#ff2e2e" : c.isFlying ? "#7dd3fc" : "#f8fafc";
+      const sz = c.isBoss ? 5 : 2.2;
       ctx.fillRect(pt.x - sz / 2, pt.y - sz / 2, sz, sz);
     }
 
@@ -78,16 +95,19 @@ export const Minimap: React.FC<MinimapProps> = ({
     for (const b of state.builders) {
       const pt = toMini(b.x, b.y);
       ctx.fillStyle = "#35ff4f";
+      ctx.strokeStyle = "#064e3b";
+      ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.arc(pt.x, pt.y, 3.2, 0, Math.PI * 2);
+      ctx.arc(pt.x, pt.y, 3.6, 0, Math.PI * 2);
       ctx.fill();
+      ctx.stroke();
     }
 
     // White camera frustum trapezoid
     const quad = getFrustum();
     if (quad.length === 4) {
-      ctx.strokeStyle = "#ffffff";
-      ctx.lineWidth = 1.4;
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.92)";
+      ctx.lineWidth = 1.5;
       ctx.beginPath();
       quad.forEach((pt, idx) => {
         const m = toMini(pt.x, pt.y);
@@ -140,6 +160,10 @@ export const Minimap: React.FC<MinimapProps> = ({
         }}
       />
       <span className="minimap-label">绿外地图</span>
+      <span className="minimap-compass n">N</span>
+      <span className="minimap-compass s">S</span>
+      <span className="minimap-compass w">W</span>
+      <span className="minimap-compass e">E</span>
     </div>
   );
 };

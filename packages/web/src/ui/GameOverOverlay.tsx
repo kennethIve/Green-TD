@@ -1,5 +1,6 @@
 import React from "react";
 import type { GameState, PlayerState } from "@green-td/engine";
+import { ArchetypeIcon, HudIcon } from "./GameIcons";
 
 interface GameOverOverlayProps {
   state: GameState;
@@ -18,12 +19,19 @@ export const GameOverOverlay: React.FC<GameOverOverlayProps> = ({
   return (
     <div className="modal-backdrop" id="gameover-modal">
       <div className="gameover-box war3-panel">
+        <div style={{ display: "flex", justifyContent: "center" }}>
+          {isVictory ? (
+            <ArchetypeIcon archetype="hero" size={48} />
+          ) : (
+            <HudIcon name="boss" size={44} />
+          )}
+        </div>
         <h2 className={`gameover-title ${isVictory ? "victory" : "defeat"}`}>
           {isVictory ? "通关胜利！" : "防守失败"}
         </h2>
-        <p style={{ margin: 0, color: "#b2a88e", fontSize: 13 }}>
+        <p style={{ margin: 0, color: "#c4baa0", fontSize: 13, lineHeight: 1.5 }}>
           {isVictory
-            ? "你成功击杀了第50波熊猫酒仙，守护了绿色循环圈！"
+            ? "你成功击杀了第50波熊猫酒仙，守护了绿色循环圈圣殿！"
             : `圈内怪物超过上限（${state.creepLimit}），重整旗鼓再来一局！`}
         </p>
         <div className="summary-stats">
@@ -37,7 +45,7 @@ export const GameOverOverlay: React.FC<GameOverOverlayProps> = ({
           </div>
           <div className="stat-row">
             <span className="stat-label">总击杀</span>
-            <span className="stat-val">{player.kills}</span>
+            <span className="stat-val">{player.kills.toLocaleString()}</span>
           </div>
           <div className="stat-row">
             <span className="stat-label">建造塔数</span>

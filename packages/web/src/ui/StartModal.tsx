@@ -1,5 +1,7 @@
 import React, { useState } from "react";
-import { BUILDERS, type Difficulty, type GameMode } from "@green-td/engine";
+import { BUILDERS, getTowerDef, type Difficulty, type GameMode, type TowerArchetype } from "@green-td/engine";
+import lobbyBanner from "../assets/lobby-banner.webp";
+import { ArchetypeIcon } from "./GameIcons";
 
 interface StartModalProps {
   onStartSolo: (mode: GameMode, difficulty: Difficulty, builderId: string) => void;
@@ -22,6 +24,18 @@ const DIFFS: Array<{ id: Difficulty; label: string; desc: string }> = [
   { id: "elite", label: "精英", desc: "怪血180% · 上限45" },
 ];
 
+function getBuilderLeadArchetype(builderId: string): TowerArchetype {
+  const b = BUILDERS.find((item) => item.id === builderId);
+  if (!b || b.builds.length === 0) return "magic";
+  for (const tid of b.builds) {
+    const def = getTowerDef(tid);
+    if (def && def.archetype !== "aura" && def.archetype !== "wish") {
+      return def.archetype;
+    }
+  }
+  return getTowerDef(b.builds[0])?.archetype ?? "magic";
+}
+
 export const StartModal: React.FC<StartModalProps> = ({
   onStartSolo,
   onJoinOnline,
@@ -36,12 +50,18 @@ export const StartModal: React.FC<StartModalProps> = ({
   const [roomId, setRoomId] = useState("green-td-1");
   const [playerName, setPlayerName] = useState("守卫者");
 
+  const selectedBuilder = BUILDERS.find((b) => b.id === builderId) ?? BUILDERS[0];
+
   return (
     <div className="modal-backdrop" id="start-modal">
       <div className="start-dialog war3-panel">
-        <div className="dialog-header">
-          <h1>绿外海量众神 V4.30</h1>
-          <p className="dialog-subtitle">Warcraft III Green Circle TD · 3D 网页复刻版（含多人联机架构）</p>
+        <div className="dialog-hero">
+          <img src={lobbyBanner} alt="Green Circle TD sanctuary valley" className="dialog-hero-bg" />
+          <div className="dialog-hero-scrim" aria-hidden="true" />
+          <div className="dialog-hero-content">
+            <h1>绿外海量众神 V4.30</h1>
+            <p className="dialog-subtitle">Warcraft III Green Circle TD · 3D 网页复刻版（含多人联机架构）</p>
+          </div>
         </div>
 
         <div className="dialog-tabs">
@@ -90,7 +110,7 @@ export const StartModal: React.FC<StartModalProps> = ({
                   onClick={() => setDifficulty(d.id)}
                   title={d.desc}
                 >
-                  {d.label} · <span style={{ color: "#b2a88e", fontWeight: 400 }}>{d.desc}</span>
+                  {d.label} · <span style={{ color: "#c4baa0", fontWeight: 400 }}>{d.desc}</span>
                 </button>
               ))}
             </div>
@@ -100,17 +120,33 @@ export const StartModal: React.FC<StartModalProps> = ({
             <div>
               <div className="option-group-label">选择循环圈守卫者流派（11套原版塔系）</div>
               <div className="builder-grid">
-                {BUILDERS.map((b) => (
-                  <button
-                    key={b.id}
-                    id={`pick-builder-${b.id}`}
-                    className={`builder-card ${builderId === b.id ? "selected" : ""}`}
-                    onClick={() => setBuilderId(b.id)}
-                  >
-                    <div className="builder-card-title">{b.label}</div>
-                    <div className="builder-card-sigs">{b.signature.join(" · ")}</div>
-                  </button>
-                ))}
+                {BUILDERS.map((b) => {
+                  const arch = getBuilderLeadArchetype(b.id);
+                  return (
+                    <button
+                      key={b.id}
+                      id={`pick-builder-${b.id}`}
+                      className={`builder-card ${builderId === b.id ? "selected" : ""}`}
+                      onClick={() => setBuilderId(b.id)}
+                    >
+                      <div className="builder-card-icon">
+                        <ArchetypeIcon archetype={arch} size={22} />
+                      </div>
+                      <div className="builder-card-text">
+                        <div className="builder-card-title">{b.label}</div>
+                        <div className="builder-card-sigs">{b.signature.join(" · ")}</div>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="builder-preview-bar">
+                <span>
+                  当前选中：<strong style={{ color: "#f7da88" }}>{selectedBuilder.label}</strong>
+                </span>
+                <span className="builder-preview-sigs">
+                  招牌塔系：{selectedBuilder.signature.join(" / ")} · 共 {selectedBuilder.builds.length} 座可建塔
+                </span>
               </div>
             </div>
           )}
@@ -131,7 +167,7 @@ export const StartModal: React.FC<StartModalProps> = ({
                   <input value={playerName} onChange={(e) => setPlayerName(e.target.value)} />
                 </label>
               </div>
-              <div style={{ fontSize: 12, color: "#b2a88e" }}>
+              <div style={{ fontSize: 12, color: "#b8ae95" }}>
                 启动本地联机服：<code>pnpm dev:server</code>（默认监听端口 2567，支持 1–8 人同步锁帧对战）
               </div>
               {onlineStatus && (
@@ -142,7 +178,7 @@ export const StartModal: React.FC<StartModalProps> = ({
         </div>
 
         <div className="dialog-footer">
-          <div style={{ fontSize: 11, color: "#b2a88e" }}>
+          <div style={{ fontSize: 11, color: "#b8ae95" }}>
             提示：左键选择/拖拽框选 · 右键移动/集火 · 方向键/中键移动视角 · 滚轮缩放
           </div>
           <div style={{ display: "flex", gap: 8 }}>
