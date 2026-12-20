@@ -1,0 +1,14 @@
+{
+  "name": "green-td-monorepo",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Warcraft III Green Circle TD (绿外海量众神 V4.30) Web Remake",
+  "scripts": {
+    "dev": "pnpm --filter @green-td/web dev",
+    "dev:server": "pnpm --filter @green-td/server dev",
+    "build": "pnpm --filter @green-td/engine build && pnpm --filter @green-td/server build && pnpm --filter @green-td/web build",
+    "test": "pnpm --filter @green-td/engine test",
+    "typecheck": "pnpm -r typecheck",
+    "extract-map": "python3 scripts/extract_w3x.py"
+  }
+}

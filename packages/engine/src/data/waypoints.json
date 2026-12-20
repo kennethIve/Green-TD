@@ -1,0 +1,336 @@
+{
+  "spawns": [
+    {
+      "slot": 0,
+      "name": "红方 (P1)",
+      "color": "#ff2929",
+      "loop": "outer",
+      "spawnRect": {
+        "minX": -5824.0,
+        "minY": 4928.0,
+        "maxX": -4928.0,
+        "maxY": 5824.0,
+        "cx": -5376.0,
+        "cy": 5376.0
+      },
+      "cornerNode": "RedCorner",
+      "entryNode": "OutsideTL",
+      "builderStart": {
+        "x": -3840.0,
+        "y": 3776.0
+      }
+    },
+    {
+      "slot": 1,
+      "name": "紫方 (P2)",
+      "color": "#7c3aed",
+      "loop": "outer",
+      "spawnRect": {
+        "minX": 4928.0,
+        "minY": 4928.0,
+        "maxX": 5824.0,
+        "maxY": 5824.0,
+        "cx": 5376.0,
+        "cy": 5376.0
+      },
+      "cornerNode": "PurpleCorner",
+      "entryNode": "OutsideTR",
+      "builderStart": {
+        "x": 3840.0,
+        "y": 3840.0
+      }
+    },
+    {
+      "slot": 2,
+      "name": "粉方 (P3)",
+      "color": "#ec4899",
+      "loop": "outer",
+      "spawnRect": {
+        "minX": 4928.0,
+        "minY": -5824.0,
+        "maxX": 5824.0,
+        "maxY": -4928.0,
+        "cx": 5376.0,
+        "cy": -5376.0
+      },
+      "cornerNode": "PinkCorner",
+      "entryNode": "OutsideBR",
+      "builderStart": {
+        "x": 3840.0,
+        "y": -3840.0
+      }
+    },
+    {
+      "slot": 3,
+      "name": "黄方 (P4)",
+      "color": "#facc15",
+      "loop": "outer",
+      "spawnRect": {
+        "minX": -5824.0,
+        "minY": -5824.0,
+        "maxX": -4928.0,
+        "maxY": -4928.0,
+        "cx": -5376.0,
+        "cy": -5376.0
+      },
+      "cornerNode": "YellowCorner",
+      "entryNode": "OutsideBL",
+      "builderStart": {
+        "x": -3776.0,
+        "y": -3904.0
+      }
+    },
+    {
+      "slot": 4,
+      "name": "蓝方 (P5)",
+      "color": "#3b82f6",
+      "loop": "inner",
+      "spawnRect": {
+        "minX": -1184.0,
+        "minY": 352.0,
+        "maxX": -288.0,
+        "maxY": 1216.0,
+        "cx": -736.0,
+        "cy": 784.0
+      },
+      "cornerNode": "BlueCorner",
+      "entryNode": "BlueEnters",
+      "builderStart": {
+        "x": -1792.0,
+        "y": 2752.0
+      }
+    },
+    {
+      "slot": 5,
+      "name": "青方 (P6)",
+      "color": "#14b8a6",
+      "loop": "inner",
+      "spawnRect": {
+        "minX": 320.0,
+        "minY": 320.0,
+        "maxX": 1216.0,
+        "maxY": 1216.0,
+        "cx": 768.0,
+        "cy": 768.0
+      },
+      "cornerNode": "TealCorner",
+      "entryNode": "TealEnters",
+      "builderStart": {
+        "x": 2752.0,
+        "y": 1728.0
+      }
+    },
+    {
+      "slot": 6,
+      "name": "绿方 (P7)",
+      "color": "#22c55e",
+      "loop": "inner",
+      "spawnRect": {
+        "minX": 320.0,
+        "minY": -1184.0,
+        "maxX": 1216.0,
+        "maxY": -288.0,
+        "cx": 768.0,
+        "cy": -736.0
+      },
+      "cornerNode": "GreenCorner",
+      "entryNode": "GreenEnters",
+      "builderStart": {
+        "x": 1792.0,
+        "y": -2816.0
+      }
+    },
+    {
+      "slot": 7,
+      "name": "橙方 (P8)",
+      "color": "#f97316",
+      "loop": "inner",
+      "spawnRect": {
+        "minX": -1216.0,
+        "minY": -1184.0,
+        "maxX": -352.0,
+        "maxY": -352.0,
+        "cx": -784.0,
+        "cy": -768.0
+      },
+      "cornerNode": "OrangeCorner",
+      "entryNode": "OrangeEnters",
+      "builderStart": {
+        "x": -2752.0,
+        "y": -1856.0
+      }
+    }
+  ],
+  "nodes": {
+    "RedCorner": {
+      "x": -5376.0,
+      "y": 3744.0
+    },
+    "PurpleCorner": {
+      "x": 3744.0,
+      "y": 5376.0
+    },
+    "PinkCorner": {
+      "x": 5376.0,
+      "y": -3744.0
+    },
+    "YellowCorner": {
+      "x": -3744.0,
+      "y": -5376.0
+    },
+    "BlueCorner": {
+      "x": -1888.0,
+      "y": 768.0
+    },
+    "TealCorner": {
+      "x": 768.0,
+      "y": 1888.0
+    },
+    "GreenCorner": {
+      "x": 1888.0,
+      "y": -784.0
+    },
+    "OrangeCorner": {
+      "x": -768.0,
+      "y": -1888.0
+    },
+    "BlueEnters": {
+      "x": -1776.0,
+      "y": 2912.0
+    },
+    "TealEnters": {
+      "x": 2912.0,
+      "y": 1776.0
+    },
+    "GreenEnters": {
+      "x": 1792.0,
+      "y": -2912.0
+    },
+    "OrangeEnters": {
+      "x": -2912.0,
+      "y": -1792.0
+    },
+    "OutsideTL": {
+      "x": -3856.0,
+      "y": 3888.0
+    },
+    "OutsideTop": {
+      "x": 0.0,
+      "y": 3888.0
+    },
+    "OutsideTR": {
+      "x": 3888.0,
+      "y": 3840.0
+    },
+    "OutsideRight": {
+      "x": 3888.0,
+      "y": 16.0
+    },
+    "OutsideBR": {
+      "x": 3840.0,
+      "y": -3888.0
+    },
+    "OutsideBottom": {
+      "x": 0.0,
+      "y": -3888.0
+    },
+    "OutsideBL": {
+      "x": -3888.0,
+      "y": -3840.0
+    },
+    "OutsideLeft": {
+      "x": -3888.0,
+      "y": 0.0
+    },
+    "InsideTL": {
+      "x": -2864.0,
+      "y": 2848.0
+    },
+    "InsideTop": {
+      "x": 0.0,
+      "y": 2768.0
+    },
+    "InsideTR": {
+      "x": 2832.0,
+      "y": 2880.0
+    },
+    "InsideRight": {
+      "x": 2768.0,
+      "y": 0.0
+    },
+    "InsideBR": {
+      "x": 2864.0,
+      "y": -2864.0
+    },
+    "InsideBottom": {
+      "x": -16.0,
+      "y": -2768.0
+    },
+    "InsideBL": {
+      "x": -2880.0,
+      "y": -2880.0
+    },
+    "InsideLeft": {
+      "x": -2768.0,
+      "y": 0.0
+    }
+  },
+  "outerRing": [
+    "OutsideTL",
+    "OutsideTop",
+    "OutsideTR",
+    "OutsideRight",
+    "OutsideBR",
+    "OutsideBottom",
+    "OutsideBL",
+    "OutsideLeft"
+  ],
+  "innerRing": [
+    "InsideTL",
+    "InsideTop",
+    "InsideTR",
+    "InsideRight",
+    "InsideBR",
+    "InsideBottom",
+    "InsideBL",
+    "InsideLeft"
+  ],
+  "bridges": {
+    "OutsideTop": "InsideTop",
+    "OutsideRight": "InsideRight",
+    "OutsideBottom": "InsideBottom",
+    "OutsideLeft": "InsideLeft",
+    "InsideTop": "OutsideTop",
+    "InsideRight": "OutsideRight",
+    "InsideBottom": "OutsideBottom",
+    "InsideLeft": "OutsideLeft"
+  },
+  "cornerEntry": {
+    "RedCorner": "OutsideTL",
+    "PurpleCorner": "OutsideTR",
+    "PinkCorner": "OutsideBR",
+    "YellowCorner": "OutsideBL",
+    "BlueCorner": "BlueEnters",
+    "TealCorner": "TealEnters",
+    "GreenCorner": "GreenEnters",
+    "OrangeCorner": "OrangeEnters"
+  },
+  "innerEnters": {
+    "BlueEnters": [
+      "InsideTL",
+      "InsideTR"
+    ],
+    "TealEnters": [
+      "InsideTR",
+      "InsideBR"
+    ],
+    "GreenEnters": [
+      "InsideBR",
+      "InsideBL"
+    ],
+    "OrangeEnters": [
+      "InsideBL",
+      "InsideTL"
+    ]
+  }
+}
