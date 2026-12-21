@@ -858,6 +858,8 @@ export class ThreeScene {
       if (spin) spin.rotation.y = t * 1.45;
       const orbit = entry.mesh.getObjectByName("orbitPart");
       if (orbit) orbit.rotation.y = -t * 1.65;
+      const flag = entry.mesh.getObjectByName("flagPart");
+      if (flag) flag.rotation.y = Math.sin(t * 3.6 + entry.mesh.position.x) * 0.22;
       if (entry.recoil > 0) {
         entry.recoil = Math.max(0, entry.recoil - dt * 5.2);
         const tb = entry.mesh.getObjectByName("towerBody");
